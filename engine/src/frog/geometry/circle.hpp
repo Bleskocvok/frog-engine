@@ -21,10 +21,10 @@ struct circle_t
     vec<T, 2> pos;
     T radius;
 
-    circle_t() = default;
+    constexpr circle_t() = default;
 
-    circle_t(vec<T, 2> mid, T r) : pos(mid), radius(r) {}
-    circle_t(T x, T y, T r) : pos(x, y), radius(r) {}
+    constexpr circle_t(vec<T, 2> mid, T r) : pos(mid), radius(r) {}
+    constexpr circle_t(T x, T y, T r) : pos(x, y), radius(r) {}
 };
 
 
