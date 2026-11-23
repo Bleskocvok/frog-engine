@@ -32,6 +32,8 @@ enum class Interpolation
 
 struct ChildSprite;
 
+constexpr unsigned DEFAULT_LAYER = 0;
+
 struct Sprite
 {
     std::string image_tag;
@@ -45,7 +47,7 @@ struct Sprite
     geo::rect tex = { 0, 0, 1, 1 };
 
     // lower layer = rendered earlier
-    unsigned layer = 0;
+    unsigned layer = DEFAULT_LAYER;
 
     prev_sprite prev;
     Interpolation interpolation = Interpolation::NONE;
