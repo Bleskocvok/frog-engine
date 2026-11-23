@@ -16,9 +16,13 @@ class animation_script : public frog::script2d
     gx2d::Animation animation_;
 
     frog::gx::ui_element* ui = nullptr;
+    gx2d::Sprite* sprite_ptr = nullptr;
 
     gx2d::Sprite& sprite(frog::game_object2d& obj)
     {
+        if (sprite_ptr)
+            return *sprite_ptr;
+
         return ui == nullptr ? obj.model() : ui->sprite;
     }
 
@@ -26,6 +30,11 @@ public:
     animation_script(gx2d::Animation animation_, frog::gx::ui_element* ui = nullptr)
         : animation_(std::move(animation_))
         , ui(ui)
+    { }
+
+    animation_script(gx2d::Animation animation_, gx2d::Sprite* sprite_)
+        : animation_(std::move(animation_))
+        , sprite_ptr(sprite_)
     { }
 
     void init(frog::game_object2d& obj, frog::engine2d&) override
