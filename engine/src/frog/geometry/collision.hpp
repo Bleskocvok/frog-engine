@@ -20,16 +20,27 @@ bool is_collision(rect_t<T> a, rect_t<T> b)
         && a.pos.y() - a.size.y() * half <= b.pos.y() + b.size.y() * half;
 }
 
-// rectangle ⨯ point
+// // rectangle ⨯ point
+// template<typename T>
+// bool is_collision(rect_t<T> a, vec<T, 2> p)
+// {
+//     constexpr static T half = T(1) / T(2);
+
+//     return p.x() >= a.pos.x() - a.size.x() * half
+//         && p.x() <= a.pos.x() + a.size.x() * half
+//         && p.y() >= a.pos.y() - a.size.y() * half
+//         && p.y() <= a.pos.y() + a.size.y() * half;
+// }
+
 template<typename T>
 bool is_collision(rect_t<T> a, vec<T, 2> p)
 {
-    constexpr static T half = T(1) / T(2);
+    constexpr static T two = T(2);
 
-    return p.x() >= a.pos.x() - a.size.x() * half
-        && p.x() <= a.pos.x() + a.size.x() * half
-        && p.y() >= a.pos.y() - a.size.y() * half
-        && p.y() <= a.pos.y() + a.size.y() * half;
+    return two * p.x() >= two * a.pos.x() - a.size.x()
+        && two * p.x() <= two * a.pos.x() + a.size.x()
+        && two * p.y() >= two * a.pos.y() - a.size.y()
+        && two * p.y() <= two * a.pos.y() + a.size.y();
 }
 
 // circle ⨯ point
