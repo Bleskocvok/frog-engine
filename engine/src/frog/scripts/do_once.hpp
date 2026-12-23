@@ -19,6 +19,12 @@ class DoOnceBase : public Script
     std::function<void()> func;
 
 public:
+    struct Milliseconds { int ms = 0; };
+
+    DoOnceBase(Milliseconds ms, std::function<void()> func)
+        : DoOnceBase(ms.ms / 1000.0, std::move(func))
+    { }
+
     DoOnceBase(double secs, std::function<void()> func)
         : Script(0, Script::before)
         , func(std::move(func))
