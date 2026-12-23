@@ -50,7 +50,8 @@ public:
     {
         vec2 gravity = { 0, 9.81 };
         float inertia = 0.98;
-        int iterations = 10;
+        int substeps = 8;
+        int iterations = 1;
         rect universum = { 0, 0, 1, 1 };
         float delta = 0.016;
         ivec2 grid_dim = { 10, 10 };
@@ -93,7 +94,7 @@ private:
 
     std::optional<optimization_grid<std::pair<idx_t, point*>>> grid;
 
-    void apply_inertia(point& pt, float delta);
+    void apply_inertia(point& pt, float t, float intertia);
 
     bool encapsulate(point& pt, rect rect);
 
@@ -240,6 +241,7 @@ public:
     void remove_angle(idx_t i) { angles_removal.push_back(i); }
 
     void push(idx_t point, vec2 delta);
+    void push(Point& pt, vec2 delta);
 
     template<typename Func>
     void for_each_colliding(circle c, Func&& func)

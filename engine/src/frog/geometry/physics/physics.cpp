@@ -16,12 +16,12 @@
 
 namespace frog::geo {
 
-void soft_physics2d::apply_inertia(point& pt, float delta)
+void soft_physics2d::apply_inertia(point& pt, float t, float inertia)
 {
     vec2 diff = pt.pos - pt.prev;
     pt.prev = pt.pos;
-    pt.pos += diff * settings_.inertia;
-    pt.pos += settings_.gravity * delta * delta;
+    pt.pos += diff * inertia;
+    pt.pos += settings_.gravity * t * t;
 }
 
 bool soft_physics2d::encapsulate(point& pt, rect rect)
@@ -137,63 +137,52 @@ void soft_physics2d::calculate_grid()
 
 void soft_physics2d::verlet_solve()
 {
-    for (auto& [idx, pt] : points())
-        apply_inertia(pt, settings_.delta);
+    const int substeps = std::max(1, settings_.substeps);
+    const float t       = settings_.delta / static_cast<float>(substeps);
+    const float inertia = std::pow(settings_.inertia, 1 / static_cast<float>(substeps));
 
-    // auto grid = optimization_grid<std::pair<idx_t, point*>>(
-    //                                 settings_.grid_dim, settings_.universum);
+    std::ranges::for_each(plugins_, [](auto& p){ p->before(); });
 
-    std::for_each(plugins_.begin(), plugins_.end(), [](auto& p){ p->before(); });
-
-    for (int it = 0; it < settings_.iterations; ++it)
+    for (int s = 0; s < substeps; s++)
     {
-        std::for_each(plugins_.begin(), plugins_.end(), [&](auto& p){ p->solve_all(it, points()); });
+        for (auto& [idx, pt] : points())
+            apply_inertia(pt, t, inertia);
 
-        for (auto& [i, pt] : points())
+        for (int it = 0; it < settings_.iterations; it++)
         {
-            if (encapsulate(pt, settings_.universum))
-            {
-                collisions_.insert_collision(CollisionInfo{ i, decltype(collisions_)::BOUNDS });
-            }
-        }
+            const auto current_it = s * settings_.iterations + it;
+            std::ranges::for_each(plugins_, [&](auto& p){ p->solve_all(current_it, points()); });
 
-        // grid.clear();
+            for (auto& [i, pt] : points())
+                if (encapsulate(pt, settings_.universum))
+                    collisions_.insert_collision(CollisionInfo{ i, decltype(collisions_)::BOUNDS });
 
-        // for (auto& [i, pt] : points())
-        //     grid.add_to_touching(circle(pt.pos, pt.radius), { i, &pt });
-
-        if (not grid)
             calculate_grid();
 
-        assert(grid);
+            for (auto& elem : points())
+            {
+                auto& i = elem.first;
+                auto& pt = elem.second;
 
-        for (auto& elem : points())
-        {
-            auto& i = elem.first;
-            auto& pt = elem.second;
-
-            grid->for_each_around(circle(pt.pos, pt.radius), [&](std::pair<idx_t, point*> other)
-                {
-                    if (other.first <= i)
-                        return;
-
-                    if (solve_collision(pt, *other.second))
+                grid->for_each_around(circle(pt.pos, pt.radius), [&](std::pair<idx_t, point*> other)
                     {
-                        collisions_.insert_collision(CollisionInfo{ i, other.first });
-                    }
-                });
+                        if (other.first <= i)
+                            return;
+
+                        if (solve_collision(pt, *other.second))
+                            collisions_.insert_collision(CollisionInfo{ i, other.first });
+                    });
+            }
+
+            for (auto&[idx, j] : joints())
+                solve_joint(j);
+
+            for (auto&[idx, a] : angles())
+                solve_angle(a);
         }
-
-        for (auto&[idx, j] : joints())
-            solve_joint(j);
-
-        for (auto&[idx, a] : angles())
-            solve_angle(a);
-
-        calculate_grid();
     }
 
-    std::for_each(plugins_.begin(), plugins_.end(), [](auto& p){ p->after(); });
+    std::ranges::for_each(plugins_, [](auto& p){ p->after(); });
 }
 
 void soft_physics2d::remove()
@@ -225,7 +214,12 @@ void soft_physics2d::remove()
 
 void soft_physics2d::push(idx_t point, vec2 delta)
 {
-    point_at(point).prev -= delta;
+    push( point_at(point), delta );
+}
+
+void soft_physics2d::push(Point& pt, vec2 delta)
+{
+    pt.prev -= delta / static_cast<float>(settings_.substeps);
 }
 
 void soft_physics2d::explode(circle c, float power)
