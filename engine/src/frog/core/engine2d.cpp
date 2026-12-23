@@ -248,6 +248,13 @@ void engine2d::draw_ui(double between)
 bool engine2d::add_texture(const std::string& tag, const std::string& path)
 {
     bool has = textures.contains(tag);
+
+    // if (has)
+    //     LOG("warn: texture already exists:", tag);
+
+    // if (has)
+    //     throw frog::error("texture tag ", tag, " already exists");
+
     auto full = global->asset_path() + "/" + path;
     textures.add(tag, mk_ptr<lib2d::gx::texture>( win_raw->make_texture(full.c_str()) ));
     texture_paths.emplace(tag, full);
