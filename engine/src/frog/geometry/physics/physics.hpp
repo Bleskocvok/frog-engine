@@ -50,11 +50,12 @@ public:
     {
         vec2 gravity = { 0, 9.81 };
         float inertia = 0.98;
-        int substeps = 8;
-        int iterations = 1;
+        int substeps = 1;
+        int iterations = 15;
         rect universum = { 0, 0, 1, 1 };
         float delta = 0.016;
         ivec2 grid_dim = { 10, 10 };
+        float kick_cap = 0.02;
     };
 
     struct limits
@@ -139,7 +140,7 @@ public:
     const auto& settings() const { return settings_; }
           auto& settings()       { return settings_; }
 
-    static bool solve_collision(point& a, point& b);
+    static bool solve_collision(point& a, point& b, float cap = -1);
 
     const auto& collisions() const { return collisions_; }
 

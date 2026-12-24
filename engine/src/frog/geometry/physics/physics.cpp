@@ -40,7 +40,7 @@ bool soft_physics2d::encapsulate(point& pt, rect rect)
     return pt.pos != prev;
 }
 
-bool soft_physics2d::solve_collision(point& a, point& b)
+bool soft_physics2d::solve_collision(point& a, point& b, float cap)
 {
     vec2 dif = a.pos - b.pos;
     float dist = dif.length_squared();
@@ -54,13 +54,16 @@ bool soft_physics2d::solve_collision(point& a, point& b)
         // TODO: Think further about this code and see if it makes sense.
         if (div == 0) [[unlikely]]
         {
-            dif.x() = radii;
+            if (cap > 0)
+                dif.x() = std::min(radii, cap);
             a.pos -= dif * 0.5;
             b.pos += dif * 0.5;
         }
         else [[likely]]
         {
             float ratio = (dist - radii) / div;
+            if (cap > 0)
+                dif *= std::min(dist, cap) / dist;
             a.pos -= dif * (ratio * a.inv_weight);
             b.pos += dif * (ratio * b.inv_weight);
         }
@@ -141,6 +144,8 @@ void soft_physics2d::verlet_solve()
     const float t       = settings_.delta / static_cast<float>(substeps);
     const float inertia = std::pow(settings_.inertia, 1 / static_cast<float>(substeps));
 
+    const float cap = settings_.kick_cap / static_cast<float>(substeps);
+
     std::ranges::for_each(plugins_, [](auto& p){ p->before(); });
 
     for (int s = 0; s < substeps; s++)
@@ -169,7 +174,7 @@ void soft_physics2d::verlet_solve()
                         if (other.first <= i)
                             return;
 
-                        if (solve_collision(pt, *other.second))
+                        if (solve_collision(pt, *other.second, cap))
                             collisions_.insert_collision(CollisionInfo{ i, other.first });
                     });
             }
