@@ -54,16 +54,16 @@ bool soft_physics2d::solve_collision(point& a, point& b, float cap)
         // TODO: Think further about this code and see if it makes sense.
         if (div == 0) [[unlikely]]
         {
-            if (cap > 0)
-                dif.x() = std::min(radii, cap);
+            dif.x() = cap > 0 ? std::min(radii, cap) : radii;
             a.pos -= dif * 0.5;
             b.pos += dif * 0.5;
         }
         else [[likely]]
         {
-            float ratio = (dist - radii) / div;
+            float pen = radii - dist;
             if (cap > 0)
-                dif *= std::min(dist, cap) / dist;
+                pen = std::min(pen, cap);
+            float ratio = (-pen) / div;
             a.pos -= dif * (ratio * a.inv_weight);
             b.pos += dif * (ratio * b.inv_weight);
         }

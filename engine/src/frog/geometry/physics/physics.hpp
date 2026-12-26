@@ -55,7 +55,7 @@ public:
         rect universum = { 0, 0, 1, 1 };
         float delta = 0.016;
         ivec2 grid_dim = { 10, 10 };
-        float kick_cap = 0.02;
+        float kick_cap = 0.01;
     };
 
     struct limits
