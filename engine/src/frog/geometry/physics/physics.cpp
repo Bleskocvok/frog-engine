@@ -224,7 +224,7 @@ void soft_physics2d::push(idx_t point, vec2 delta)
 
 void soft_physics2d::push(Point& pt, vec2 delta)
 {
-    pt.prev -= delta / static_cast<float>(settings_.substeps);
+    pt.prev -= delta / static_cast<float>(std::max(0, settings_.substeps));
 }
 
 void soft_physics2d::explode(circle c, float power)
