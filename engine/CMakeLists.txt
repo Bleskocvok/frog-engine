@@ -221,6 +221,7 @@ if(FROG_BUILD_3D)
     add_lib_to_list(glad)
 
 
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
     #
     # GLFW
     #
